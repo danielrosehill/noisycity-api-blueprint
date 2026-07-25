@@ -1,0 +1,202 @@
+{
+  "station_id": "jlm-001",
+  "name": "Jerusalem — Talpiot balcony",
+  "version": 3,
+  "version_valid_from": "2026-09-02T00:00:00Z",
+  "summary": "Second-floor west-facing balcony, 4.2 m above ground, approximately 40 m from the boundary of an active residential construction site in its excavation phase. The microphone faces the site with clear line of sight.",
+
+  "location": {
+    "lat": 31.7561,
+    "lon": 35.2211,
+    "precision_m": 100,
+    "note": "Coordinates rounded to ~100 m for the operator's privacy. Finer precision is opt-in and has not been enabled.",
+    "elevation_m": 754,
+    "height_above_ground_m": 4.2,
+    "setting": "residential",
+    "timezone": "Asia/Jerusalem"
+  },
+
+  "siting": {
+    "mounting": "ABS enclosure screwed rigidly to the balcony railing post with M4 bolts. No foam or rubber isolation — deliberate, since compliant mounting would filter out exactly the vibration signal of interest.",
+    "orientation_deg": 265,
+    "orientation_note": "Microphone vent bearing in degrees true. Faces the construction site.",
+    "shelter": "Under a concrete overhang; not directly rain-exposed",
+    "line_of_sight_to_source_m": 40,
+    "known_local_sources": [
+      "Neighbour's A/C condenser approximately 6 m north — audible on hot afternoons",
+      "Residential street approximately 20 m west",
+      "Building's own water pump, basement, occasional low-frequency hum"
+    ],
+    "reflective_surfaces": "Balcony parapet wall 1.1 m behind the microphone. Expect some low-frequency build-up; not corrected for.",
+    "acoustic_path": "IP67 PTFE breathable vent plug over the microphone's bottom port, facing downward. Insertion loss of roughly 0.5–1 dB, absorbed into the calibration offset because calibration was performed through the assembled enclosure.",
+    "pm_air_path": "Short silicone tube on the SDS011 inlet to a downward-facing intake, with a separate downward exhaust opening (Luftdaten pattern). Rain-safe by orientation rather than by sealing — the PM sensor must breathe, so the enclosure is weather-resistant rather than IP65-sealed. The electronics compartment carries its own desiccant."
+  },
+
+  "photographs": [
+    {
+      "url": "https://noisycity.org/media/jlm-001/install-wide.jpg",
+      "thumbnail_url": "https://noisycity.org/media/jlm-001/install-wide-thumb.jpg",
+      "caption": "Enclosure mounted on the balcony railing post, wide view showing the balcony and the construction site beyond",
+      "kind": "context",
+      "taken_at": "2026-08-14",
+      "bearing_deg": 265,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "url": "https://noisycity.org/media/jlm-001/enclosure-exterior.jpg",
+      "thumbnail_url": "https://noisycity.org/media/jlm-001/enclosure-exterior-thumb.jpg",
+      "caption": "Enclosure underside: PTFE acoustic vent plug, PM intake tube and exhaust opening, PG7 cable gland",
+      "kind": "enclosure_exterior",
+      "taken_at": "2026-08-14",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "url": "https://noisycity.org/media/jlm-001/enclosure-interior.jpg",
+      "thumbnail_url": "https://noisycity.org/media/jlm-001/enclosure-interior-thumb.jpg",
+      "caption": "Board layout: XIAO ESP32C6, INMP441 at the vent, SDS011, MPU6050 bolted to the enclosure base",
+      "kind": "enclosure_interior",
+      "taken_at": "2026-08-14",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "url": "https://noisycity.org/media/jlm-001/view-from-sensor.jpg",
+      "thumbnail_url": "https://noisycity.org/media/jlm-001/view-from-sensor-thumb.jpg",
+      "caption": "What the microphone faces: the excavation, cropped to exclude neighbouring windows",
+      "kind": "view_from_sensor",
+      "taken_at": "2026-08-14",
+      "bearing_deg": 265,
+      "license": "CC-BY-4.0"
+    },
+    {
+      "url": "https://noisycity.org/media/jlm-001/calibration.jpg",
+      "thumbnail_url": "https://noisycity.org/media/jlm-001/calibration-thumb.jpg",
+      "caption": "GM1356 reference meter positioned alongside the assembled enclosure during the calibration run",
+      "kind": "calibration",
+      "taken_at": "2026-08-16",
+      "license": "CC-BY-4.0"
+    }
+  ],
+
+  "equipment": [
+    {
+      "role": "mcu",
+      "model": "Seeed XIAO ESP32C6",
+      "manufacturer": "Seeed Studio",
+      "interface": "wifi",
+      "measures": [],
+      "notes": "802.15.4 radio present but unused; retained so a Zigbee battery variant stays a reflash away",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 8.33
+    },
+    {
+      "role": "microphone",
+      "model": "INMP441",
+      "manufacturer": "InvenSense / TDK",
+      "interface": "I2S",
+      "measures": ["noise_laeq", "noise_lamax", "noise_lamin", "noise_la90"],
+      "sensitivity": "-26 dBFS @ 94 dB SPL",
+      "notes": "Digital I2S MEMS. Bottom port behind the PTFE vent. Part-to-part tolerance of ±1–2 dB between units is absorbed by the per-unit calibration offset. Response is flat only from roughly 100 Hz to 10 kHz.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 3.27
+    },
+    {
+      "role": "particulate",
+      "model": "Nova SDS011",
+      "manufacturer": "Nova Fitness",
+      "interface": "UART",
+      "measures": ["pm2_5", "pm10"],
+      "notes": "Duty-cycled approximately 30 s per 5 min so the laser survives the dust it measures — at this cadence the 8,000 h rated laser life stretches to roughly 9 years. Known to under-read at low PM2.5.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 20.5
+    },
+    {
+      "role": "accelerometer",
+      "model": "MPU6050",
+      "manufacturer": "InvenSense / TDK",
+      "interface": "I2C",
+      "measures": ["vib_index"],
+      "notes": "Sampled at 10 Hz, reduced on-device to a sliding-window relative index in milli-g. Rigidly bolted to the enclosure base; enclosure rigidly bolted to the railing. Produces a RELATIVE index — not peak particle velocity.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 2.58
+    },
+    {
+      "role": "enclosure",
+      "model": "ABS IP65 junction box, 150 × 110 × 70 mm",
+      "notes": "Upsized from the noise-only variant to hold the SDS011. Weather-resistant rather than sealed, because the PM sensor must breathe.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 5.5
+    },
+    {
+      "role": "vent",
+      "model": "M12 ePTFE breathable acoustic vent plug",
+      "notes": "Over the microphone port, downward-facing. The difference between a weatherproof box and a box that drowns in the first storm. Price is for the pack.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 6.29
+    },
+    {
+      "role": "power",
+      "model": "5 V USB adapter + USB-C cable",
+      "notes": "Mains, from the balcony's existing waterproof power port, entering via a PG7 cable gland. Average draw approximately 0.5–0.6 W. No battery.",
+      "installed_at": "2026-08-14",
+      "unit_price_usd": 4.0
+    },
+    {
+      "role": "calibration_reference",
+      "model": "GM1356 class-2 sound level meter",
+      "notes": "Not part of the permanent installation. Used for the initial and six-monthly calibration runs. Verified street price is $37–45; beware listings at ~$90 for the same unit.",
+      "installed_at": "2026-08-16",
+      "unit_price_usd": 37.31
+    }
+  ],
+
+  "firmware": {
+    "platform": "ESPHome",
+    "version": "2026.6.2",
+    "noise_component": "stas-sl/esphome-sound-level-meter",
+    "audio_recording": false,
+    "note": "No audio is recorded, buffered to disk, or transmitted, by any component. Samples exist only in a ring buffer for the duration of the on-device DSP. There is no endpoint in this API that accepts audio and no code path that could produce it."
+  },
+
+  "calibration": [
+    {
+      "datastream": "jlm-001:noise:*",
+      "offset_db": -1.8,
+      "reference_instrument": "GM1356 class-2 sound level meter",
+      "method": "Side-by-side over 30 minutes of mixed traffic and site noise, measured through the fully assembled enclosure and acoustic vent — not the bare microphone. Offset applied in the ESPHome configuration.",
+      "performed_at": "2026-08-16",
+      "next_due": "2027-02-16",
+      "stated_uncertainty_db": 2.5
+    },
+    {
+      "datastream": "jlm-001:pm:*",
+      "method": "None. No reference-grade co-location has been performed.",
+      "stated_uncertainty": "unquantified — trend only"
+    },
+    {
+      "datastream": "jlm-001:vibration:*",
+      "method": "Baseline subtraction against a 24 h quiet-period reference only. No absolute calibration exists or is possible with this instrument.",
+      "stated_uncertainty": "unquantified — relative index only"
+    }
+  ],
+
+  "operator": {
+    "type": "individual",
+    "name": "Daniel Rosehill",
+    "contact": "https://github.com/danielrosehill",
+    "since": "2026-08-14"
+  },
+
+  "maintenance_log_url": "https://noisycity.org/api/v1/stations/jlm-001/maintenance",
+  "license": "CC-BY-4.0",
+  "hardware_design": "https://github.com/danielrosehill/esp32-porch-decibel-monitor",
+
+  "limitations": [
+    "Class-2-equivalent at best, immediately after calibration. Not a certified measurement under IEC 61672-1 and not admissible as one.",
+    "Measured outdoors on a balcony. Israeli regulation specifies measurement indoors with the window open; a façade measurement typically reads several dB higher, so these values are not directly comparable to the Israeli regulatory threshold.",
+    "Microphone response is flat only from roughly 100 Hz to 10 kHz (±3 dB from roughly 60 Hz to 15 kHz). Extreme octave-band values are comparative, not absolute.",
+    "A parapet wall 1.1 m behind the microphone causes some low-frequency build-up. Not corrected for.",
+    "Particulate sensors over-read in fog and above approximately 85% RH; affected readings are flagged humidity_suspect. Humidity is taken from a nearby public station, not measured on the box.",
+    "Vibration is a relative index in milli-g, NOT peak particle velocity in mm/s. It says nothing whatsoever about structural damage risk and must not be compared against DIN 4150-3 or BS 7385-2, nor between stations.",
+    "A single station measures one point. Nothing here characterises the site's noise emission generally, only what this balcony experienced."
+  ]
+}

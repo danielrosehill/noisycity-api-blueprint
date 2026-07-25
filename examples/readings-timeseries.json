@@ -1,0 +1,58 @@
+{
+  "station_id": "jlm-001",
+  "parameter": "noise_laeq",
+  "unit": "dB(A)",
+  "reference": "20 µPa",
+  "weighting": "A",
+  "window_s": 300,
+  "timestamp_semantics": "end_of_window",
+  "note": "Columnar layout. Each index into t, v and flags refers to the same observation. Timestamps mark the END of the 5-minute window.",
+  "t": [
+    "2026-07-25T06:30:00Z",
+    "2026-07-25T06:35:00Z",
+    "2026-07-25T06:40:00Z",
+    "2026-07-25T06:45:00Z",
+    "2026-07-25T06:50:00Z",
+    "2026-07-25T06:55:00Z",
+    "2026-07-25T07:00:00Z",
+    "2026-07-25T07:05:00Z",
+    "2026-07-25T07:10:00Z",
+    "2026-07-25T07:15:00Z",
+    "2026-07-25T07:20:00Z",
+    "2026-07-25T07:25:00Z",
+    "2026-07-25T07:30:00Z",
+    "2026-07-25T07:35:00Z",
+    "2026-07-25T07:40:00Z",
+    "2026-07-25T07:45:00Z"
+  ],
+  "v": [
+    48.1, 47.6, 49.2, 52.8, 55.1, 58.4,
+    66.9, 72.3, 74.8, 71.2, 69.5, 78.1,
+    81.4, 76.9, null, 73.5
+  ],
+  "flags": [
+    [], [], [], [], [], [],
+    [], [], [], [], [], [],
+    [], [], ["sensor_fault"], []
+  ],
+  "gaps": [
+    {
+      "start": "2026-07-25T07:35:00Z",
+      "end": "2026-07-25T07:40:00Z",
+      "reason": "I2S read timeout; single window lost"
+    }
+  ],
+  "meta": {
+    "count": 16,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement.",
+    "interpretation_note": "The step from ~58 to ~67 dB(A) across 07:00 local is site start-up. LAeq is energy-averaged: re-aggregating these values arithmetically will give a wrong answer."
+  },
+  "links": {
+    "self": "https://noisycity.org/api/v1/stations/jlm-001/readings?parameter=noise_laeq&window=5min&from=2026-07-25T06:30:00Z&to=2026-07-25T07:45:00Z",
+    "next": null,
+    "prev": null
+  }
+}

@@ -1,0 +1,1209 @@
+openapi: 3.1.0
+
+info:
+  title: noisycity — citizen environmental data API
+  version: 1.0.0-draft
+  summary: Public API for volunteer-operated urban noise, particulate and vibration monitoring stations.
+  description: |
+    **This is a design document, not a running service.** `noisycity.org` is a
+    placeholder domain; nothing is deployed.
+
+    The API publishes measurements from citizen-operated environmental stations —
+    principally A-weighted sound level, with particulate matter and relative
+    vibration alongside it — together with server-computed aggregates,
+    cross-parameter correlations, and a structured provenance record for every
+    station.
+
+    ## Accuracy
+
+    Stations are volunteer-built from commodity MEMS sensors. Noise measurement
+    targets ±2–3 dB against a class-2 reference meter and is **not** a certified
+    measurement under IEC 61672-1. Particulates are trend-only and uncalibrated.
+    Vibration is a **relative index in milli-g and is not peak particle
+    velocity** — it must never be compared against DIN 4150-3 or BS 7385-2
+    damage thresholds.
+
+    Every response carries its uncertainty, licence and disclaimer in `meta`.
+
+    ## Conventions
+
+    - All timestamps are RFC 3339 UTC and mark the **end** of a measurement window.
+    - Reads require no authentication and are CORS-open. Ingest requires a bearer token.
+    - Raw readings and computed aggregates are separate resources on purpose:
+      `/readings` is what the instrument reported, `/summary` is what a
+      computation produced.
+
+    Full design rationale: https://github.com/danielrosehill/noisycity-api-blueprint
+  license:
+    name: MIT
+    identifier: MIT
+  contact:
+    name: noisycity-api-blueprint
+    url: https://github.com/danielrosehill/noisycity-api-blueprint
+
+servers:
+  - url: https://noisycity.org/api/v1
+    description: Placeholder. No such service exists.
+
+tags:
+  - name: service
+    description: Service metadata and vocabulary
+  - name: stations
+    description: Station records and provenance
+  - name: readings
+    description: Raw measurements as reported by instruments
+  - name: computed
+    description: Server-computed aggregates, correlations and detected events
+  - name: permits
+    description: PROPOSED — not implementable today; the underlying data is not published by any authority
+  - name: ingest
+    description: Authenticated write path used by station publisher software
+
+security: []
+
+paths:
+
+  /about:
+    get:
+      tags: [service]
+      summary: Service metadata
+      operationId: getServiceAbout
+      responses:
+        '200':
+          description: Service description, operator, coverage and licence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceAbout' }
+
+  /parameters:
+    get:
+      tags: [service]
+      summary: Parameter dictionary
+      description: Units, definitions, timestamp semantics and typical ranges for every published parameter.
+      operationId: listParameters
+      responses:
+        '200':
+          description: Parameter definitions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ParameterDefinition' }
+
+  /health:
+    get:
+      tags: [service]
+      summary: Service health
+      operationId: getHealth
+      responses:
+        '200':
+          description: Health snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok, degraded] }
+                  stations_reporting: { type: integer }
+                  stations_stale: { type: integer }
+                  last_ingest_at: { type: string, format: date-time }
+
+  /stations:
+    get:
+      tags: [stations]
+      summary: List stations
+      operationId: listStations
+      parameters:
+        - name: bbox
+          in: query
+          description: 'Bounding box as minLon,minLat,maxLon,maxLat (OpenAQ convention)'
+          schema: { type: string, example: '35.15,31.70,35.30,31.82' }
+        - name: near
+          in: query
+          description: 'lat,lon — combine with radius_m'
+          schema: { type: string, example: '31.7561,35.2211' }
+        - name: radius_m
+          in: query
+          schema: { type: integer, default: 5000 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, paused, retired, fault, any], default: active }
+        - name: parameter
+          in: query
+          description: Only stations carrying a datastream for this parameter
+          schema: { type: string, example: noise_laeq }
+        - name: city
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Matching stations
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Station' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /stations/{station_id}:
+    get:
+      tags: [stations]
+      summary: Get one station
+      operationId: getStation
+      parameters: [{ $ref: '#/components/parameters/StationId' }]
+      responses:
+        '200':
+          description: Station record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Station' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /stations/{station_id}/about:
+    get:
+      tags: [stations]
+      summary: Station provenance dossier
+      description: |
+        Siting, orientation, mounting, photographs, the machine-readable
+        `equipment[]` array, calibration history and declared limitations.
+
+        Environmental data from an uncertified station is only as useful as its
+        provenance, so this endpoint is mandatory and `limitations[]` must be
+        non-empty. `about` documents are versioned; `?at=` returns the version
+        in force at a given time, so historical charts stay interpretable
+        against the siting that was true when they were recorded.
+      operationId: getStationAbout
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - name: at
+          in: query
+          description: Return the version of this document in force at the given instant
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Provenance dossier
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StationAbout' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /stations/{station_id}/datastreams:
+    get:
+      tags: [stations]
+      summary: List a station's datastreams
+      operationId: listDatastreams
+      parameters: [{ $ref: '#/components/parameters/StationId' }]
+      responses:
+        '200':
+          description: Datastreams with calibration metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Datastream' }
+
+  /stations/{station_id}/readings/latest:
+    get:
+      tags: [readings]
+      summary: Latest value per datastream
+      description: |
+        Publishing is on a ~5 minute cadence, so values here are normally 0–10
+        minutes old. `age_s` and the `staleness` block are explicit so consumers
+        never have to compute freshness from clock arithmetic.
+      operationId: getLatestReadings
+      parameters: [{ $ref: '#/components/parameters/StationId' }]
+      responses:
+        '200':
+          description: Latest readings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LatestReadings' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /stations/{station_id}/readings:
+    get:
+      tags: [readings]
+      summary: Raw time series
+      description: |
+        Capped at 7 days per request. For longer windows use `/summary/*`.
+        The JSON response is columnar (`t[]`, `v[]`, `flags[]`), which is 3–5×
+        smaller than an array of objects over a week of 5-minute data.
+      operationId: getReadings
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - name: parameter
+          in: query
+          description: Comma-separated parameter names
+          schema: { type: string, example: 'noise_laeq,vib_index' }
+        - name: window
+          in: query
+          description: Filter by datastream window
+          schema: { type: string, enum: ['1s', '1min', '5min', '30min', '1h'] }
+        - { $ref: '#/components/parameters/Format' }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Cursor' }
+      responses:
+        '200':
+          description: Time series
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadingSeries' }
+            text/csv:
+              schema: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /stations/{station_id}/readings/{domain}:
+    get:
+      tags: [readings]
+      summary: Raw time series filtered to one domain
+      description: Ergonomic convenience only — identical semantics to `/readings` with a narrower default parameter set.
+      operationId: getReadingsByDomain
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - name: domain
+          in: path
+          required: true
+          schema: { type: string, enum: [noise, particulates, vibration] }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { $ref: '#/components/parameters/Format' }
+      responses:
+        '200':
+          description: Time series
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadingSeries' }
+
+  /stations/{station_id}/summary/hourly:
+    get:
+      tags: [computed]
+      summary: Hourly aggregates
+      operationId: getHourlySummary
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { $ref: '#/components/parameters/Tz' }
+        - name: min_coverage
+          in: query
+          description: Drop windows observed for less than this fraction. Default 0 — return everything, flagged.
+          schema: { type: number, minimum: 0, maximum: 1, default: 0 }
+      responses:
+        '200':
+          description: Hourly aggregates
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Aggregate' }
+
+  /stations/{station_id}/summary/daily:
+    get:
+      tags: [computed]
+      summary: Daily aggregates, including Lden / Lday / Levening / Lnight
+      description: |
+        Day/evening/night boundaries are local-time concepts, so `tz` changes
+        the values themselves, not only their labels. Note that the Israeli
+        regulatory day (07:00–19:00) and night (22:00–07:00) do **not** match
+        the EU Lden convention (evening 19:00–23:00, night 23:00–07:00); each
+        figure is labelled with the convention used.
+      operationId: getDailySummary
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { $ref: '#/components/parameters/Tz' }
+      responses:
+        '200':
+          description: Daily aggregates
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/DailyAggregate' }
+
+  /stations/{station_id}/summary/weekly:
+    get:
+      tags: [computed]
+      summary: Weekly aggregates and trend — "is anything improving?"
+      operationId: getWeeklySummary
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+      responses:
+        '200':
+          description: Weekly aggregates with deltas and trend slope
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/WeeklyAggregate' }
+
+  /stations/{station_id}/summary/profile:
+    get:
+      tags: [computed]
+      summary: Time-of-day profile — "when is it loud?"
+      operationId: getProfile
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - { $ref: '#/components/parameters/Tz' }
+      responses:
+        '200':
+          description: Per-hour-of-day statistics across the window
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+
+  /stations/{station_id}/correlations:
+    get:
+      tags: [computed]
+      summary: Cross-parameter correlations with lag search
+      description: |
+        The reason for putting a microphone, a dust sensor and an accelerometer
+        in one box. `lag_s` is the shift of `b` relative to `a` maximising |r|,
+        searched over a bounded range — near-zero between noise and vibration
+        indicates simultaneous mechanical work; a large positive lag on PM10
+        indicates dust arriving downstream of the activity.
+
+        Correlation is reported, never asserted as causation. Every response
+        carries `caveats[]`.
+      operationId: getCorrelations
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - name: pairs
+          in: query
+          description: 'Comma-separated pairs, e.g. noise_laeq:vib_index'
+          schema: { type: string, example: 'noise_laeq:vib_index,noise_laeq:pm10' }
+        - name: method
+          in: query
+          schema: { type: string, enum: [pearson, spearman], default: pearson }
+        - name: max_lag_s
+          in: query
+          schema: { type: integer, default: 3600 }
+        - name: resolution
+          in: query
+          schema: { type: string, enum: ['5min', '15min', '1h'], default: '5min' }
+      responses:
+        '200':
+          description: Correlation results
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrelationSet' }
+
+  /stations/{station_id}/events:
+    get:
+      tags: [computed]
+      summary: Detected events
+      description: |
+        Every event carries the full detection `rule` that produced it. An event
+        without its threshold is an accusation; an event with its threshold is
+        evidence.
+      operationId: listEvents
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - { $ref: '#/components/parameters/From' }
+        - { $ref: '#/components/parameters/To' }
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [threshold_exceedance, out_of_hours_activity, sustained_elevation, vibration_spike, dust_episode, sensor_fault, data_gap]
+        - name: min_confidence
+          in: query
+          schema: { type: string, enum: [low, medium, high] }
+      responses:
+        '200':
+          description: Events
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Event' }
+
+  /permits:
+    get:
+      tags: [permits]
+      summary: 'PROPOSED — construction noise permits'
+      description: |
+        **This endpoint does not exist and cannot currently be built**, because
+        no authority publishes the underlying data. It is specified because
+        specifying it is the argument: it is harder to claim publication is
+        impractical once the twelve required fields are written down.
+
+        See docs/position-permit-transparency.md.
+      operationId: listPermits
+      parameters:
+        - name: bbox
+          in: query
+          schema: { type: string }
+        - name: active_on
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Permits
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Permit' }
+        '501':
+          description: Not implemented — source data unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /stations/{station_id}/permits:
+    get:
+      tags: [permits]
+      summary: 'PROPOSED — permits near a station'
+      description: The join that turns an out-of-hours event into something actionable.
+      operationId: listStationPermits
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - name: radius_m
+          in: query
+          schema: { type: integer, default: 300 }
+      responses:
+        '501':
+          description: Not implemented — source data unavailable
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /ingest/{station_id}/readings:
+    post:
+      tags: [ingest]
+      summary: Publish a batch of readings
+      description: |
+        Called by the station owner's publisher container, never by the station
+        itself — the station holds no internet credentials.
+
+        Idempotent: re-sending an identical reading is a no-op; re-sending the
+        same timestamp with a different value returns 409. Out-of-order
+        timestamps are expected after an outage and are accepted, flagged
+        `backfilled`. One bad reading does not reject the batch.
+      operationId: ingestReadings
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/StationId' }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IngestBatch' }
+      responses:
+        '202':
+          description: Accepted, possibly partially
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: A reading already exists at this timestamp with a different value
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Payload failed validation
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /ingest/{station_id}/about:
+    post:
+      tags: [ingest]
+      summary: Publish a new version of the station's provenance dossier
+      description: Station metadata is pushed by the owner. Every version is retained.
+      operationId: ingestAbout
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/StationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StationAbout' }
+      responses:
+        '202':
+          description: Accepted; new version recorded
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Per-station ingest token, rotatable without touching station firmware.
+
+  parameters:
+    StationId:
+      name: station_id
+      in: path
+      required: true
+      description: 'Stable station identifier, e.g. jlm-001. Never reused.'
+      schema: { type: string, pattern: '^[a-z0-9]+-[0-9]{3}$', example: jlm-001 }
+    From:
+      name: from
+      in: query
+      description: Window start, RFC 3339
+      schema: { type: string, format: date-time }
+    To:
+      name: to
+      in: query
+      description: Window end, RFC 3339
+      schema: { type: string, format: date-time }
+    Tz:
+      name: tz
+      in: query
+      description: |
+        `utc` (default) or `local`. Controls the boundaries used for rollups,
+        not only display — for daily aggregates this changes the values.
+      schema: { type: string, enum: [utc, local], default: utc }
+    Format:
+      name: format
+      in: query
+      schema: { type: string, enum: [json, csv], default: json }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, default: 1000, maximum: 10000 }
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque pagination cursor from `links.next`
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: No such resource
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing or invalid ingest token
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+
+    Meta:
+      type: object
+      required: [generated_at, license, disclaimer]
+      properties:
+        count: { type: integer }
+        generated_at: { type: string, format: date-time }
+        license: { type: string, example: CC-BY-4.0 }
+        attribution: { type: string }
+        disclaimer:
+          type: string
+          description: Present on every response, deliberately — it travels with the data.
+          example: Citizen-operated class-2-equivalent instrumentation. Not a certified measurement.
+
+    Links:
+      type: object
+      properties:
+        self: { type: string, format: uri }
+        next: { type: [string, 'null'], format: uri }
+        prev: { type: [string, 'null'], format: uri }
+
+    Envelope:
+      type: object
+      properties:
+        meta: { $ref: '#/components/schemas/Meta' }
+        links: { $ref: '#/components/schemas/Links' }
+
+    Flag:
+      type: string
+      enum:
+        - calibration_expired
+        - uncalibrated
+        - humidity_suspect
+        - low_coverage
+        - sensor_fault
+        - interpolated
+        - backfilled
+        - provisional
+
+    ServiceAbout:
+      type: object
+      properties:
+        service: { type: string }
+        version: { type: string }
+        description: { type: string }
+        operator:
+          type: object
+          properties:
+            name: { type: string }
+            contact: { type: string }
+            country: { type: string }
+        station_count: { type: integer }
+        reading_count: { type: integer }
+        coverage:
+          type: object
+          properties:
+            first_reading_at: { type: string, format: date-time }
+            cities: { type: array, items: { type: string } }
+        license: { type: string }
+        source_code: { type: string, format: uri }
+        hardware_design: { type: string, format: uri }
+        openapi: { type: string, format: uri }
+        disclaimer: { type: string }
+
+    ParameterDefinition:
+      type: object
+      properties:
+        name: { type: string, example: noise_laeq }
+        unit: { type: string, example: dB(A) }
+        reference: { type: string, example: 20 µPa }
+        domain: { type: string, enum: [noise, particulates, vibration, context] }
+        description: { type: string }
+        standard: { type: string, example: IEC 61672-1 / ISO 1996-1 }
+        typical_range:
+          type: array
+          items: { type: number }
+          minItems: 2
+          maxItems: 2
+        timestamp_semantics: { type: string, const: end_of_window }
+
+    Location:
+      type: object
+      required: [lat, lon, precision_m]
+      properties:
+        lat: { type: number, format: double }
+        lon: { type: number, format: double }
+        precision_m:
+          type: integer
+          default: 100
+          description: |
+            Coordinates are rounded to roughly this grid to protect the
+            operator's privacy. 100 m by default; finer precision is opt-in.
+        note: { type: string }
+        elevation_m: { type: number }
+        height_above_ground_m: { type: number }
+        setting: { type: string, enum: [residential, mixed, commercial, industrial, park] }
+        description: { type: string }
+        timezone: { type: string, example: Asia/Jerusalem }
+
+    Station:
+      type: object
+      required: [id, name, status, timezone, location, license]
+      properties:
+        id: { type: string, example: jlm-001 }
+        name: { type: string }
+        status: { type: string, enum: [active, paused, retired, fault] }
+        timezone: { type: string }
+        first_reading_at: { type: string, format: date-time }
+        last_reading_at: { type: string, format: date-time }
+        location: { $ref: '#/components/schemas/Location' }
+        datastreams: { type: array, items: { type: string } }
+        operator:
+          type: object
+          properties:
+            type: { type: string, enum: [individual, organisation, municipal, research] }
+            name: { type: string }
+            contact: { type: string }
+        license: { type: string }
+        about_url: { type: string, format: uri }
+
+    Instrument:
+      type: object
+      required: [role, model]
+      properties:
+        role:
+          type: string
+          description: Open vocabulary — unknown roles are passed through, not rejected.
+          example: microphone
+        model: { type: string }
+        manufacturer: { type: string }
+        interface: { type: string, example: I2S }
+        measures: { type: array, items: { type: string } }
+        sensitivity: { type: string }
+        notes: { type: string }
+        datasheet_url: { type: string, format: uri }
+        installed_at: { type: string, format: date }
+        unit_price_usd:
+          type: number
+          description: |
+            Published deliberately. The premise is that a station is replicable
+            for under $100; a machine-readable BOM makes that checkable.
+
+    Photograph:
+      type: object
+      required: [url, kind, caption]
+      properties:
+        url: { type: string, format: uri }
+        thumbnail_url: { type: string, format: uri }
+        caption: { type: string }
+        kind:
+          type: string
+          enum: [context, enclosure_exterior, enclosure_interior, view_from_sensor, calibration]
+        taken_at: { type: string, format: date }
+        bearing_deg: { type: number }
+        license: { type: string }
+
+    Calibration:
+      type: object
+      properties:
+        datastream: { type: string }
+        offset_db: { type: number }
+        reference_instrument: { type: string }
+        method: { type: string }
+        performed_at: { type: string, format: date }
+        next_due: { type: string, format: date }
+        stated_uncertainty_db: { type: number }
+        stated_uncertainty: { type: string }
+
+    StationAbout:
+      type: object
+      required: [station_id, location, siting, equipment, limitations, license]
+      properties:
+        station_id: { type: string }
+        name: { type: string }
+        summary: { type: string }
+        location: { $ref: '#/components/schemas/Location' }
+        siting:
+          type: object
+          properties:
+            mounting: { type: string }
+            orientation_deg: { type: number, description: Microphone vent bearing, degrees true }
+            orientation_note: { type: string }
+            shelter: { type: string }
+            line_of_sight_to_source_m: { type: number }
+            known_local_sources: { type: array, items: { type: string } }
+            reflective_surfaces: { type: string }
+            acoustic_path: { type: string }
+            pm_air_path: { type: string }
+        photographs:
+          type: array
+          items: { $ref: '#/components/schemas/Photograph' }
+        equipment:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Instrument' }
+        firmware:
+          type: object
+          properties:
+            platform: { type: string }
+            version: { type: string }
+            noise_component: { type: string }
+            audio_recording:
+              type: boolean
+              const: false
+              description: |
+                Always false. No audio is recorded, buffered or transmitted by
+                any component. There is no endpoint that accepts audio.
+            note: { type: string }
+        calibration:
+          type: array
+          items: { $ref: '#/components/schemas/Calibration' }
+        operator: { type: object }
+        maintenance_log_url: { type: string, format: uri }
+        license: { type: string }
+        hardware_design: { type: string, format: uri }
+        limitations:
+          type: array
+          minItems: 1
+          description: Required and non-empty. A station claiming no limitations is misconfigured.
+          items: { type: string }
+
+    Datastream:
+      type: object
+      properties:
+        id: { type: string, example: 'jlm-001:noise:laeq_5min' }
+        station_id: { type: string }
+        parameter: { type: string }
+        unit: { type: string }
+        reference: { type: string }
+        window_s: { type: integer }
+        interval_s: { type: integer }
+        weighting: { type: string, enum: [A, C, Z] }
+        instrument: { type: string }
+        calibration: { $ref: '#/components/schemas/Calibration' }
+        first_reading_at: { type: string, format: date-time }
+        last_reading_at: { type: string, format: date-time }
+
+    Reading:
+      type: object
+      required: [datastream_id, t, v]
+      properties:
+        datastream_id: { type: string }
+        t:
+          type: string
+          format: date-time
+          description: End of the measurement window. Always UTC, never the start or midpoint.
+        v: { type: number }
+        flags:
+          type: array
+          items: { $ref: '#/components/schemas/Flag' }
+
+    LatestReadings:
+      type: object
+      properties:
+        station_id: { type: string }
+        generated_at: { type: string, format: date-time }
+        readings:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              v: { type: number }
+              unit: { type: string }
+              t: { type: string, format: date-time }
+              age_s: { type: integer }
+              flags: { type: array, items: { $ref: '#/components/schemas/Flag' } }
+        staleness:
+          type: object
+          properties:
+            max_expected_age_s: { type: integer }
+            is_stale: { type: boolean }
+
+    ReadingSeries:
+      type: object
+      description: Columnar series — materially smaller than an array of objects over long windows.
+      properties:
+        station_id: { type: string }
+        parameter: { type: string }
+        unit: { type: string }
+        window_s: { type: integer }
+        timestamp_semantics: { type: string, const: end_of_window }
+        t: { type: array, items: { type: string, format: date-time } }
+        v: { type: array, items: { type: [number, 'null'] } }
+        flags:
+          type: array
+          items: { type: array, items: { $ref: '#/components/schemas/Flag' } }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    NoiseStats:
+      type: object
+      properties:
+        laeq: { type: number }
+        lamax: { type: number }
+        lamin: { type: number }
+        la10: { type: number }
+        la50: { type: number }
+        la90:
+          type: number
+          description: |
+            Level exceeded 90% of the window — the background floor. Often more
+            diagnostic than LAeq for construction: an hour whose quietest moment
+            was 52 dB(A) is an hour in which the site never stopped.
+
+    Aggregate:
+      type: object
+      required: [start, end, coverage]
+      properties:
+        station_id: { type: string }
+        period: { type: string, enum: [hour, day, week] }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        local_start: { type: string, format: date-time }
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: |
+            Mandatory. Fraction of the window actually observed. An hourly LAeq
+            computed from four minutes of data is not an hourly LAeq.
+            Aggregates below 0.75 are served but flagged `low_coverage`.
+        noise: { $ref: '#/components/schemas/NoiseStats' }
+        pm:
+          type: object
+          properties:
+            pm2_5_mean: { type: number }
+            pm10_mean: { type: number }
+            pm10_max: { type: number }
+            n: { type: integer }
+        vibration:
+          type: object
+          properties:
+            index_mean_mg: { type: number }
+            index_p95_mg: { type: number }
+            index_max_mg: { type: number }
+        flags: { type: array, items: { $ref: '#/components/schemas/Flag' } }
+
+    DailyAggregate:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        coverage: { type: number }
+        convention:
+          type: string
+          enum: [eu_lden, il_1990]
+          description: Which day/evening/night boundaries were used. These differ; mixing them silently produces confidently wrong numbers.
+        noise:
+          type: object
+          properties:
+            laeq_24h: { type: number }
+            lday: { type: number }
+            levening: { type: number }
+            lnight: { type: number }
+            lden:
+              type: number
+              description: |
+                Computed over a single day. WHO guideline values are long-term
+                annual averages, so a daily Lden is a useful shape, not a
+                WHO-comparable figure.
+            lamax_24h: { type: number }
+            loudest_hour_local: { type: string }
+            quietest_hour_local: { type: string }
+        pm:
+          type: object
+          properties:
+            pm2_5_mean: { type: number }
+            pm10_mean: { type: number }
+            pm10_max: { type: number }
+            hours_above_pm10_50: { type: integer }
+        vibration:
+          type: object
+          properties:
+            index_mean_mg: { type: number }
+            index_p95_mg: { type: number }
+            active_hours: { type: number }
+        events: { type: integer }
+
+    WeeklyAggregate:
+      type: object
+      properties:
+        week_start: { type: string, format: date }
+        noise:
+          type: object
+          properties:
+            laeq_mean: { type: number }
+            delta_vs_previous_db: { type: number }
+            trend_db_per_week: { type: number }
+        pm:
+          type: object
+          properties:
+            pm10_mean: { type: number }
+            delta_vs_previous_pct: { type: number }
+        vibration:
+          type: object
+          properties:
+            index_mean_mg: { type: number }
+            active_hours_total: { type: number }
+            delta_vs_previous_hours: { type: number }
+
+    Profile:
+      type: object
+      properties:
+        window:
+          type: object
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+        tz: { type: string }
+        hours:
+          type: array
+          items:
+            type: object
+            properties:
+              hour: { type: integer, minimum: 0, maximum: 23 }
+              laeq_mean: { type: number }
+              laeq_p90: { type: number }
+              n_days: { type: integer }
+              pm10_mean: { type: number }
+              vib_index_mean_mg: { type: number }
+
+    CorrelationPair:
+      type: object
+      properties:
+        a: { type: string }
+        b: { type: string }
+        method: { type: string, enum: [pearson, spearman] }
+        r: { type: number, minimum: -1, maximum: 1 }
+        p: { type: number }
+        n: { type: integer }
+        lag_s:
+          type: integer
+          description: Shift of b relative to a maximising |r|, within the searched range.
+        lag_search_range_s:
+          type: array
+          items: { type: integer }
+        interpretation:
+          type: string
+          description: Coarse label for display convenience only. Consumers get r, p and n.
+
+    CorrelationSet:
+      type: object
+      properties:
+        station_id: { type: string }
+        window:
+          type: object
+          properties:
+            start: { type: string, format: date-time }
+            end: { type: string, format: date-time }
+        resolution: { type: string }
+        pairs:
+          type: array
+          items: { $ref: '#/components/schemas/CorrelationPair' }
+        caveats:
+          type: array
+          items: { type: string }
+          description: Always present. Correlation is reported, never asserted as causation.
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    Event:
+      type: object
+      required: [id, station_id, type, start, rule]
+      properties:
+        id: { type: string, example: 'jlm-001:evt:20260725-0612' }
+        station_id: { type: string }
+        type:
+          type: string
+          enum: [threshold_exceedance, out_of_hours_activity, sustained_elevation, vibration_spike, dust_episode, sensor_fault, data_gap]
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        peak:
+          type: object
+          properties:
+            parameter: { type: string }
+            value: { type: number }
+            at: { type: string, format: date-time }
+        supporting: { type: object, additionalProperties: true }
+        rule:
+          type: string
+          description: |
+            The full detection rule, always included. An event without its
+            threshold is an accusation; an event with its threshold is evidence.
+        confidence: { type: string, enum: [low, medium, high] }
+
+    Permit:
+      type: object
+      description: PROPOSED. No authority currently publishes this.
+      properties:
+        id: { type: string }
+        authority: { type: string }
+        site:
+          type: object
+          properties:
+            address: { type: string }
+            lat: { type: number }
+            lon: { type: number }
+            boundary: { type: object, description: GeoJSON Polygon }
+        activity: { type: string }
+        permitted_hours:
+          type: array
+          items:
+            type: object
+            properties:
+              days: { type: string, example: sun-thu }
+              from: { type: string, example: '07:00' }
+              to: { type: string, example: '19:00' }
+        valid_from: { type: string, format: date }
+        valid_until: { type: string, format: date }
+        extensions:
+          type: array
+          items:
+            type: object
+            properties:
+              granted_at: { type: string, format: date }
+              new_valid_until: { type: string, format: date }
+              reason: { type: string }
+        conditions_url: { type: string, format: uri }
+        complaints_channel: { type: string }
+        source:
+          type: object
+          properties:
+            publisher: { type: string }
+            retrieved_at: { type: string, format: date-time }
+            url: { type: string, format: uri }
+
+    IngestBatch:
+      type: object
+      required: [station_id, batch]
+      properties:
+        station_id: { type: string }
+        publisher:
+          type: object
+          properties:
+            software: { type: string }
+            version: { type: string }
+        batch:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Reading' }
+
+    IngestResult:
+      type: object
+      properties:
+        accepted: { type: integer }
+        rejected: { type: integer }
+        duplicates: { type: integer }
+        next_expected_by:
+          type: string
+          format: date-time
+          description: Lets the server flag staleness against the cadence the station declared.
+        rejections:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              reason: { type: string }

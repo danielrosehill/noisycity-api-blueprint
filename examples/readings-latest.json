@@ -1,0 +1,73 @@
+{
+  "station_id": "jlm-001",
+  "generated_at": "2026-07-25T09:41:12Z",
+  "readings": {
+    "noise_laeq_5min": {
+      "v": 71.4,
+      "unit": "dB(A)",
+      "t": "2026-07-25T09:35:00Z",
+      "age_s": 372,
+      "flags": []
+    },
+    "noise_laeq_1h": {
+      "v": 68.2,
+      "unit": "dB(A)",
+      "t": "2026-07-25T09:00:00Z",
+      "age_s": 2472,
+      "flags": []
+    },
+    "noise_lamax_1h": {
+      "v": 91.7,
+      "unit": "dB(A)",
+      "t": "2026-07-25T09:00:00Z",
+      "age_s": 2472,
+      "flags": []
+    },
+    "noise_lamin_1h": {
+      "v": 46.3,
+      "unit": "dB(A)",
+      "t": "2026-07-25T09:00:00Z",
+      "age_s": 2472,
+      "flags": []
+    },
+    "noise_la90_1h": {
+      "v": 52.4,
+      "unit": "dB(A)",
+      "t": "2026-07-25T09:00:00Z",
+      "age_s": 2472,
+      "flags": []
+    },
+    "pm2_5": {
+      "v": 18.4,
+      "unit": "µg/m³",
+      "t": "2026-07-25T09:35:00Z",
+      "age_s": 372,
+      "flags": []
+    },
+    "pm10": {
+      "v": 61.2,
+      "unit": "µg/m³",
+      "t": "2026-07-25T09:35:00Z",
+      "age_s": 372,
+      "flags": []
+    },
+    "vib_index": {
+      "v": 12.8,
+      "unit": "mg",
+      "t": "2026-07-25T09:40:50Z",
+      "age_s": 22,
+      "flags": []
+    }
+  },
+  "staleness": {
+    "max_expected_age_s": 600,
+    "is_stale": false,
+    "note": "Publishing is on a ~5 minute cadence, so 5-minute values are normally 0–10 minutes old. Hourly values update a couple of minutes past each hour."
+  },
+  "meta": {
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement. vib_index is a relative index in milli-g, not peak particle velocity."
+  }
+}

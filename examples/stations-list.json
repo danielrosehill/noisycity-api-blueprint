@@ -1,0 +1,52 @@
+{
+  "data": [
+    {
+      "id": "jlm-001",
+      "name": "Jerusalem — Talpiot balcony",
+      "status": "active",
+      "timezone": "Asia/Jerusalem",
+      "first_reading_at": "2026-08-14T05:00:00Z",
+      "last_reading_at": "2026-07-25T09:35:00Z",
+      "location": {
+        "lat": 31.7561,
+        "lon": 35.2211,
+        "precision_m": 100,
+        "note": "Coordinates rounded to ~100 m for the operator's privacy",
+        "elevation_m": 754,
+        "height_above_ground_m": 4.2,
+        "setting": "residential",
+        "description": "Second-floor balcony, west-facing, sheltered by a concrete overhang",
+        "timezone": "Asia/Jerusalem"
+      },
+      "datastreams": [
+        "jlm-001:noise:laeq_5min",
+        "jlm-001:noise:laeq_1h",
+        "jlm-001:noise:lamax_1h",
+        "jlm-001:noise:lamin_1h",
+        "jlm-001:noise:la90_1h",
+        "jlm-001:pm:pm2_5_5min",
+        "jlm-001:pm:pm10_5min",
+        "jlm-001:vibration:index_10s"
+      ],
+      "operator": {
+        "type": "individual",
+        "name": "Daniel Rosehill",
+        "contact": "https://github.com/danielrosehill"
+      },
+      "license": "CC-BY-4.0",
+      "about_url": "https://noisycity.org/api/v1/stations/jlm-001/about"
+    }
+  ],
+  "meta": {
+    "count": 1,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement."
+  },
+  "links": {
+    "self": "https://noisycity.org/api/v1/stations?status=active",
+    "next": null,
+    "prev": null
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "service": "noisycity",
+  "version": "1.0.0-draft",
+  "description": "Public API for citizen-derived urban environmental data — noise, particulates and relative vibration from volunteer-operated stations.",
+  "operator": {
+    "name": "Daniel Rosehill",
+    "contact": "https://github.com/danielrosehill/noisycity-api-blueprint/issues",
+    "country": "IL"
+  },
+  "station_count": 1,
+  "reading_count": 1284391,
+  "coverage": {
+    "first_reading_at": "2026-08-14T05:00:00Z",
+    "cities": ["Jerusalem"]
+  },
+  "license": "CC-BY-4.0",
+  "source_code": "https://github.com/danielrosehill/noisycity-api-blueprint",
+  "hardware_design": "https://github.com/danielrosehill/esp32-porch-decibel-monitor",
+  "openapi": "https://noisycity.org/api/v1/openapi.json",
+  "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Noise is calibrated to approximately ±2.5 dB against a class-2 reference meter and is not a certified measurement under IEC 61672-1. Particulates are trend-only and uncalibrated. Vibration is a relative index in milli-g and is NOT peak particle velocity — it must not be compared against DIN 4150-3 or BS 7385-2 damage thresholds."
+}

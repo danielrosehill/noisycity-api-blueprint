@@ -1,0 +1,68 @@
+{
+  "_comment": "Request body for POST /ingest/jlm-001/readings. Requires Authorization: Bearer <per-station token> and an Idempotency-Key header. Sent by the owner's publisher container, never by the station itself — the station holds no internet credentials.",
+  "station_id": "jlm-001",
+  "publisher": {
+    "software": "noisycity-publisher",
+    "version": "0.3.1"
+  },
+  "batch": [
+    {
+      "datastream_id": "jlm-001:noise:laeq_5min",
+      "t": "2026-07-25T09:35:00Z",
+      "v": 71.4,
+      "flags": []
+    },
+    {
+      "datastream_id": "jlm-001:pm:pm2_5_5min",
+      "t": "2026-07-25T09:35:00Z",
+      "v": 18.4,
+      "flags": []
+    },
+    {
+      "datastream_id": "jlm-001:pm:pm10_5min",
+      "t": "2026-07-25T09:35:00Z",
+      "v": 61.2,
+      "flags": []
+    },
+    {
+      "datastream_id": "jlm-001:vibration:index_10s",
+      "t": "2026-07-25T09:35:00Z",
+      "v": 12.8,
+      "flags": []
+    },
+    {
+      "datastream_id": "jlm-001:noise:laeq_5min",
+      "t": "2026-07-25T06:25:00Z",
+      "v": 69.1,
+      "flags": ["backfilled"]
+    },
+    {
+      "datastream_id": "jlm-001:noise:laeq_5min",
+      "t": "2026-07-25T06:30:00Z",
+      "v": 70.3,
+      "flags": ["backfilled"]
+    },
+    {
+      "datastream_id": "jlm-001:pm:pm10_5min",
+      "t": "2026-07-25T06:30:00Z",
+      "v": 412.9,
+      "flags": []
+    }
+  ],
+
+  "_expected_response": {
+    "_comment": "202 Accepted. Partial acceptance — one bad reading does not reject the batch.",
+    "accepted": 6,
+    "rejected": 1,
+    "duplicates": 0,
+    "next_expected_by": "2026-07-25T09:50:00Z",
+    "rejections": [
+      {
+        "index": 6,
+        "datastream_id": "jlm-001:pm:pm10_5min",
+        "t": "2026-07-25T06:30:00Z",
+        "reason": "Value 412.9 µg/m³ exceeds the declared plausible range for this datastream (0–350). Rejected pending operator review rather than silently accepted."
+      }
+    ]
+  }
+}

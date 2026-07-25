@@ -1,0 +1,87 @@
+{
+  "data": [
+    {
+      "date": "2026-07-23",
+      "coverage": 0.99,
+      "tz": "Asia/Jerusalem",
+      "convention": "eu_lden",
+      "noise": {
+        "laeq_24h": 63.4,
+        "lday": 68.1,
+        "levening": 61.2,
+        "lnight": 49.8,
+        "lden": 69.9,
+        "lamax_24h": 94.2,
+        "loudest_hour_local": "08:00",
+        "quietest_hour_local": "04:00",
+        "la90_day_mean": 56.9
+      },
+      "noise_il_convention": {
+        "convention": "il_1990",
+        "note": "Israeli regulation defines day as 07:00–19:00 and night as 22:00–07:00, which does not match the EU Lden convention. Both are computed; neither is substituted for the other.",
+        "laeq_day_0700_1900": 68.4,
+        "laeq_night_2200_0700": 48.1
+      },
+      "pm": {
+        "pm2_5_mean": 15.1,
+        "pm10_mean": 52.7,
+        "pm10_max": 210.3,
+        "hours_above_pm10_50": 9
+      },
+      "vibration": {
+        "index_mean_mg": 8.2,
+        "index_p95_mg": 61.0,
+        "active_hours": 9.0
+      },
+      "events": 3
+    },
+    {
+      "date": "2026-07-24",
+      "coverage": 1.0,
+      "tz": "Asia/Jerusalem",
+      "convention": "eu_lden",
+      "noise": {
+        "laeq_24h": 62.1,
+        "lday": 66.8,
+        "levening": 60.4,
+        "lnight": 48.2,
+        "lden": 68.4,
+        "lamax_24h": 91.7,
+        "loudest_hour_local": "09:00",
+        "quietest_hour_local": "03:00",
+        "la90_day_mean": 55.1
+      },
+      "noise_il_convention": {
+        "convention": "il_1990",
+        "laeq_day_0700_1900": 67.0,
+        "laeq_night_2200_0700": 46.9
+      },
+      "pm": {
+        "pm2_5_mean": 13.8,
+        "pm10_mean": 48.9,
+        "pm10_max": 174.6,
+        "hours_above_pm10_50": 7
+      },
+      "vibration": {
+        "index_mean_mg": 7.1,
+        "index_p95_mg": 54.3,
+        "active_hours": 8.5
+      },
+      "events": 1
+    }
+  ],
+  "meta": {
+    "count": 2,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement.",
+    "lden_caveat": "Lden here is computed over a single day. WHO 2018 guideline values (road traffic below 53 dB Lden, 45 dB Lnight) are long-term annual averages, so a daily figure is a useful shape and not a WHO-comparable number. WHO 2018 does not cover construction noise at all — it addresses road, rail, aircraft, wind turbine and leisure noise only.",
+    "position_caveat": "Measured outdoors on a balcony. Israeli regulation specifies measurement indoors with the window open; façade measurements typically read several dB higher."
+  },
+  "links": {
+    "self": "https://noisycity.org/api/v1/stations/jlm-001/summary/daily?from=2026-07-23&to=2026-07-24&tz=local",
+    "next": null,
+    "prev": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "station_id": "jlm-001",
+  "window": {
+    "start": "2026-07-25T03:00:00Z",
+    "end": "2026-07-25T14:00:00Z"
+  },
+  "resolution": "5min",
+  "method": "pearson",
+  "pairs": [
+    {
+      "a": "noise_laeq",
+      "b": "vib_index",
+      "method": "pearson",
+      "r": 0.81,
+      "p": 0.0001,
+      "n": 132,
+      "lag_s": 0,
+      "lag_search_range_s": [-3600, 3600],
+      "interpretation": "strong_positive",
+      "note": "Near-zero lag. Noise and vibration rise and fall together, which is consistent with mechanical work at a fixed nearby source rather than passing traffic."
+    },
+    {
+      "a": "noise_laeq",
+      "b": "pm10",
+      "method": "pearson",
+      "r": 0.42,
+      "p": 0.004,
+      "n": 132,
+      "lag_s": 900,
+      "lag_search_range_s": [-3600, 3600],
+      "interpretation": "moderate_positive_lagged",
+      "note": "PM10 peaks approximately 15 minutes after the noise. Consistent with airborne dust arriving downstream of the activity that generated it; the lag depends on wind and is not stable across days."
+    },
+    {
+      "a": "vib_index",
+      "b": "pm10",
+      "method": "pearson",
+      "r": 0.38,
+      "p": 0.009,
+      "n": 132,
+      "lag_s": 900,
+      "lag_search_range_s": [-3600, 3600],
+      "interpretation": "moderate_positive_lagged"
+    },
+    {
+      "a": "noise_laeq",
+      "b": "pm2_5",
+      "method": "pearson",
+      "r": 0.11,
+      "p": 0.21,
+      "n": 132,
+      "lag_s": 1200,
+      "lag_search_range_s": [-3600, 3600],
+      "interpretation": "no_significant_relationship",
+      "note": "As expected. Construction dust skews coarse, so PM10 tracks site activity while PM2.5 largely reflects regional background."
+    }
+  ],
+  "caveats": [
+    "Correlation is not causation. A shared external driver — time of day, working hours, weather — can produce a high r with no direct physical link between the two quantities.",
+    "The lag search is over a bounded range. A maximum found at the edge of that range may indicate the true lag lies outside it.",
+    "vib_index is a relative index in milli-g, not peak particle velocity. Its correlation with noise says nothing whatsoever about structural damage risk.",
+    "n counts 5-minute intervals within the window, which are not independent samples. The p-values are therefore optimistic and should be read as a rough guide, not a formal test.",
+    "This window covers a single day. Day-to-day variation in wind, activity type and traffic is large; a single day's correlation should not be generalised."
+  ],
+  "meta": {
+    "generated_at": "2026-07-25T14:05:00Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement. Correlations are a derived product computed from aggregated readings."
+  }
+}

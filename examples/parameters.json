@@ -1,0 +1,85 @@
+{
+  "data": [
+    {
+      "name": "noise_laeq",
+      "unit": "dB(A)",
+      "reference": "20 µPa",
+      "domain": "noise",
+      "description": "Equivalent continuous A-weighted sound pressure level over the datastream's window. Energy-averaged, not arithmetic-averaged.",
+      "standard": "IEC 61672-1 / ISO 1996-1",
+      "typical_range": [30, 100],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "noise_lamax",
+      "unit": "dB(A)",
+      "reference": "20 µPa",
+      "domain": "noise",
+      "description": "Maximum of 1-second LAeq blocks within the window. Not true peak.",
+      "standard": "ISO 1996-1",
+      "typical_range": [40, 120],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "noise_la90",
+      "unit": "dB(A)",
+      "reference": "20 µPa",
+      "domain": "noise",
+      "description": "Level exceeded 90% of the window — the background noise floor. For construction monitoring this is often more diagnostic than LAeq: it reveals whether the site ever fell silent. Also the most defensible operational answer to the Israeli night-hours regulation's undefined 'Background Noise Level'.",
+      "standard": "ISO 1996-1",
+      "typical_range": [25, 80],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "noise_laeq_oct_63",
+      "unit": "dB(A)",
+      "reference": "20 µPa",
+      "domain": "noise",
+      "description": "A-weighted level in the 63 Hz octave band. Low-frequency machinery rumble sits here. Note the microphone is flat only from roughly 100 Hz — treat this band as comparative, not absolute.",
+      "standard": "IEC 61260-1",
+      "typical_range": [30, 95],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "pm10",
+      "unit": "µg/m³",
+      "domain": "particulates",
+      "description": "Particulate matter with aerodynamic diameter ≤ 10 µm. The primary channel for construction dust, which skews coarse. Laser-scatter sensors over-read above ~85% RH; such readings carry the humidity_suspect flag.",
+      "standard": "EN 12341 (reference method; this instrument is not compliant)",
+      "typical_range": [5, 300],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "pm2_5",
+      "unit": "µg/m³",
+      "domain": "particulates",
+      "description": "Particulate matter ≤ 2.5 µm. Secondary channel here. The SDS011 is known to under-read at low PM2.5 — trend only.",
+      "standard": "EN 12341 (reference method; this instrument is not compliant)",
+      "typical_range": [2, 150],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "vib_index",
+      "unit": "mg",
+      "domain": "vibration",
+      "description": "RELATIVE vibration index: sliding-window mean deviation of total acceleration from 1 g, in milli-g, from an uncalibrated MEMS accelerometer. Useful for WHEN drilling occurs and roughly how hard, at this station over time. It is NOT peak particle velocity, has no defined frequency response, and must never be compared against DIN 4150-3 or BS 7385-2, nor between two different stations.",
+      "standard": "none — relative quantity",
+      "typical_range": [0, 400],
+      "timestamp_semantics": "end_of_window"
+    },
+    {
+      "name": "vib_ppv",
+      "unit": "mm/s",
+      "domain": "vibration",
+      "description": "Peak particle velocity — the quantity DIN 4150-3 and BS 7385-2 define damage thresholds against. Published ONLY by stations declaring a suitable calibrated instrument. Absent entirely from stations that cannot honestly produce it.",
+      "standard": "DIN 4150-3 / BS 7385-2",
+      "typical_range": [0, 50],
+      "timestamp_semantics": "end_of_window"
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement."
+  }
+}

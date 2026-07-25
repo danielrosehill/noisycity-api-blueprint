@@ -1,0 +1,114 @@
+{
+  "data": [
+    {
+      "station_id": "jlm-001",
+      "period": "hour",
+      "start": "2026-07-25T03:00:00Z",
+      "end": "2026-07-25T04:00:00Z",
+      "local_start": "2026-07-25T06:00:00+03:00",
+      "coverage": 1.0,
+      "noise": {
+        "laeq": 49.7,
+        "lamax": 68.2,
+        "lamin": 41.1,
+        "la10": 53.0,
+        "la50": 47.8,
+        "la90": 43.2
+      },
+      "pm": { "pm2_5_mean": 9.1, "pm10_mean": 21.4, "pm10_max": 38.9, "n": 12 },
+      "vibration": { "index_mean_mg": 1.4, "index_p95_mg": 4.8, "index_max_mg": 22.1 },
+      "flags": []
+    },
+    {
+      "station_id": "jlm-001",
+      "period": "hour",
+      "start": "2026-07-25T04:00:00Z",
+      "end": "2026-07-25T05:00:00Z",
+      "local_start": "2026-07-25T07:00:00+03:00",
+      "coverage": 1.0,
+      "noise": {
+        "laeq": 70.6,
+        "lamax": 89.1,
+        "lamin": 48.9,
+        "la10": 75.2,
+        "la50": 68.4,
+        "la90": 56.7
+      },
+      "pm": { "pm2_5_mean": 14.8, "pm10_mean": 47.3, "pm10_max": 121.5, "n": 12 },
+      "vibration": { "index_mean_mg": 18.9, "index_p95_mg": 96.4, "index_max_mg": 241.0 },
+      "flags": [],
+      "note": "Site start-up at 07:00 local. LA90 rises from 43.2 to 56.7 dB(A) — the background floor moves, which is the signature of continuous mechanical work rather than isolated loud events."
+    },
+    {
+      "station_id": "jlm-001",
+      "period": "hour",
+      "start": "2026-07-25T05:00:00Z",
+      "end": "2026-07-25T06:00:00Z",
+      "local_start": "2026-07-25T08:00:00+03:00",
+      "coverage": 1.0,
+      "noise": {
+        "laeq": 72.9,
+        "lamax": 94.2,
+        "lamin": 51.0,
+        "la10": 77.8,
+        "la50": 71.1,
+        "la90": 58.9
+      },
+      "pm": { "pm2_5_mean": 21.2, "pm10_mean": 78.6, "pm10_max": 210.3, "n": 12 },
+      "vibration": { "index_mean_mg": 31.7, "index_p95_mg": 148.2, "index_max_mg": 402.6 },
+      "flags": []
+    },
+    {
+      "station_id": "jlm-001",
+      "period": "hour",
+      "start": "2026-07-25T06:00:00Z",
+      "end": "2026-07-25T07:00:00Z",
+      "local_start": "2026-07-25T09:00:00+03:00",
+      "coverage": 0.62,
+      "noise": {
+        "laeq": 69.8,
+        "lamax": 88.0,
+        "lamin": 50.2,
+        "la10": 74.1,
+        "la50": 68.0,
+        "la90": 57.2
+      },
+      "pm": { "pm2_5_mean": 19.9, "pm10_mean": 66.1, "pm10_max": 158.4, "n": 7 },
+      "vibration": { "index_mean_mg": 26.4, "index_p95_mg": 130.9, "index_max_mg": 318.7 },
+      "flags": ["low_coverage"],
+      "note": "Wi-Fi outage from 06:22 to 06:45 UTC. Values are computed from the 62% of the window that was observed and should not be treated as a full-hour figure."
+    },
+    {
+      "station_id": "jlm-001",
+      "period": "hour",
+      "start": "2026-07-25T08:00:00Z",
+      "end": "2026-07-25T09:00:00Z",
+      "local_start": "2026-07-25T11:00:00+03:00",
+      "coverage": 0.98,
+      "noise": {
+        "laeq": 68.2,
+        "lamax": 91.7,
+        "lamin": 46.3,
+        "la10": 73.1,
+        "la50": 66.9,
+        "la90": 52.4
+      },
+      "pm": { "pm2_5_mean": 18.4, "pm10_mean": 61.2, "pm10_max": 148.0, "n": 12 },
+      "vibration": { "index_mean_mg": 12.8, "index_p95_mg": 74.2, "index_max_mg": 190.5 },
+      "flags": []
+    }
+  ],
+  "meta": {
+    "count": 5,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement.",
+    "computation_note": "Aggregates are computed by the station owner's publisher software from 5-minute readings and are a derived product, not a direct measurement. Percentiles are computed over 1-second blocks within the hour. Every window declares its coverage; consumers are expected to threshold on it."
+  },
+  "links": {
+    "self": "https://noisycity.org/api/v1/stations/jlm-001/summary/hourly?from=2026-07-25T03:00:00Z&to=2026-07-25T09:00:00Z",
+    "next": null,
+    "prev": null
+  }
+}

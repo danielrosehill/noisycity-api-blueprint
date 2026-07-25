@@ -1,0 +1,50 @@
+{
+  "_comment": "PROPOSED ONLY. This endpoint does not exist and cannot be built today, because no authority publishes the underlying data. It is specified because specifying it is the argument — see docs/position-permit-transparency.md. Every value below is invented.",
+
+  "data": [
+    {
+      "id": "il-jlm-2026-04871",
+      "authority": "Jerusalem Municipality",
+      "site": {
+        "address": "[street], Jerusalem",
+        "lat": 31.7558,
+        "lon": 35.2216,
+        "boundary": {
+          "type": "Polygon",
+          "coordinates": [[[35.2213, 31.7555], [35.2219, 31.7555], [35.2219, 31.7561], [35.2213, 31.7561], [35.2213, 31.7555]]]
+        }
+      },
+      "activity": "excavation_and_rock_drilling",
+      "permitted_hours": [
+        { "days": "sun-thu", "from": "07:00", "to": "19:00" },
+        { "days": "fri", "from": "07:00", "to": "14:00" },
+        { "days": "sat", "from": null, "to": null, "note": "No permitted work" }
+      ],
+      "valid_from": "2026-05-01",
+      "valid_until": "2026-10-31",
+      "extensions": [
+        {
+          "granted_at": "2026-07-01",
+          "previous_valid_until": "2026-08-31",
+          "new_valid_until": "2026-10-31",
+          "reason": "Rock conditions required additional mechanical breaking beyond the surveyed estimate"
+        }
+      ],
+      "conditions_url": "https://example.invalid/permits/il-jlm-2026-04871/conditions",
+      "complaints_channel": "Jerusalem Municipality 106 / environmental unit",
+      "source": {
+        "publisher": "Jerusalem Municipality construction permit register",
+        "retrieved_at": "2026-07-25T09:00:00Z",
+        "url": "https://example.invalid/permits/il-jlm-2026-04871"
+      }
+    }
+  ],
+
+  "meta": {
+    "count": 1,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "status": "proposed_not_implemented",
+    "note": "The twelve fields above are the whole of what would need to be published for a resident to answer 'when does this end?'. None of them are commercially sensitive: they describe a permission granted by a public authority to impose a burden on the public. The field that matters most, and that is nowhere obtainable today, is valid_until — together with extensions[], which makes repeated extension visible rather than silent.",
+    "license": "CC-BY-4.0"
+  }
+}

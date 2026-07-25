@@ -1,0 +1,101 @@
+{
+  "data": [
+    {
+      "id": "jlm-001:evt:20260725-0312",
+      "station_id": "jlm-001",
+      "type": "out_of_hours_activity",
+      "start": "2026-07-25T00:12:00Z",
+      "end": "2026-07-25T01:05:00Z",
+      "local_start": "2026-07-25T03:12:00+03:00",
+      "duration_s": 3180,
+      "peak": {
+        "parameter": "noise_lamax",
+        "value": 88.4,
+        "at": "2026-07-25T00:41:00Z"
+      },
+      "supporting": {
+        "vib_index_p95_mg": 96.1,
+        "pm10_mean": 71.4,
+        "la90_during_event": 61.2,
+        "la90_preceding_hour": 42.8
+      },
+      "rule": "noise_laeq over 5-minute windows exceeded 55 dB(A) continuously for at least 15 minutes, within the assumed non-permitted window of 22:00–07:00 local (Israeli Abatement of Nuisances Regulations, 1990, night definition), AND vib_index_p95 exceeded 40 mg over the same period.",
+      "rule_caveats": [
+        "The permitted-hours window is ASSUMED from the national regulation. No site-specific permit is published by any authority, so this event cannot be checked against the actual permission granted to this site. See docs/position-permit-transparency.md.",
+        "The vibration condition is included to distinguish site work from street or nightlife noise; it is a heuristic, not a determination of source."
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "jlm-001:evt:20260725-0805",
+      "station_id": "jlm-001",
+      "type": "sustained_elevation",
+      "start": "2026-07-25T05:05:00Z",
+      "end": "2026-07-25T06:20:00Z",
+      "local_start": "2026-07-25T08:05:00+03:00",
+      "duration_s": 4500,
+      "peak": {
+        "parameter": "noise_lamax",
+        "value": 94.2,
+        "at": "2026-07-25T05:48:00Z"
+      },
+      "supporting": {
+        "laeq_during_event": 74.6,
+        "vib_index_p95_mg": 148.2,
+        "pm10_max": 210.3
+      },
+      "rule": "noise_laeq over 5-minute windows exceeded 70 dB(A) continuously for at least 60 minutes. Threshold chosen for this station as roughly 15 dB above its own measured daytime background floor; it is not a regulatory value.",
+      "confidence": "high"
+    },
+    {
+      "id": "jlm-001:evt:20260725-0855",
+      "station_id": "jlm-001",
+      "type": "dust_episode",
+      "start": "2026-07-25T05:55:00Z",
+      "end": "2026-07-25T06:40:00Z",
+      "local_start": "2026-07-25T08:55:00+03:00",
+      "duration_s": 2700,
+      "peak": {
+        "parameter": "pm10",
+        "value": 210.3,
+        "at": "2026-07-25T06:05:00Z"
+      },
+      "supporting": {
+        "pm2_5_mean": 22.1,
+        "pm10_pm2_5_ratio": 9.5,
+        "relative_humidity_pct": 41
+      },
+      "rule": "pm10 exceeded 150 µg/m³ for at least 15 minutes, with a pm10/pm2_5 ratio above 4 (indicating mechanically generated coarse dust rather than combustion or regional haze), and relative humidity below 85% (excluding the laser-scatter over-read failure mode).",
+      "confidence": "medium",
+      "note": "Confidence is medium rather than high because humidity is taken from a public station roughly 2 km away, not measured on the box."
+    },
+    {
+      "id": "jlm-001:evt:20260725-0922",
+      "station_id": "jlm-001",
+      "type": "data_gap",
+      "start": "2026-07-25T06:22:00Z",
+      "end": "2026-07-25T06:45:00Z",
+      "duration_s": 1380,
+      "rule": "No readings received for more than 15 minutes against a declared 5-minute publishing cadence.",
+      "supporting": {
+        "cause": "Wi-Fi outage; readings buffered locally by the publisher and backfilled on reconnection",
+        "readings_backfilled": 4
+      },
+      "confidence": "high",
+      "note": "Published as an event so that the corresponding low-coverage hour in /summary/hourly has an explanation attached rather than an unexplained hole."
+    }
+  ],
+  "meta": {
+    "count": 4,
+    "generated_at": "2026-07-25T09:41:12Z",
+    "license": "CC-BY-4.0",
+    "attribution": "noisycity.org / station jlm-001",
+    "disclaimer": "Citizen-operated class-2-equivalent instrumentation. Not a certified measurement.",
+    "events_note": "Every event carries the full rule that produced it. Thresholds are chosen by the station operator and are not regulatory determinations. An event describes what this location experienced; it makes no claim about who caused it."
+  },
+  "links": {
+    "self": "https://noisycity.org/api/v1/stations/jlm-001/events?from=2026-07-25T00:00:00Z&to=2026-07-25T12:00:00Z",
+    "next": null,
+    "prev": null
+  }
+}
